@@ -56,7 +56,7 @@ input[type=range]{flex:1;accent-color:#fe2c55}
 <div class="step">
   <div class="st"><span class="n">3</span>A legenda</div>
   <textarea id="pacote" placeholder="Cole aqui as legendas que eu te mandar — uma por linha"></textarea>
-  <button id="carregar">Carregar legendas</button>
+  <div class="row"><button id="colar" class="alt">Colar</button><button id="carregar">Carregar legendas</button></div>
   <div class="caps" id="caps"></div>
 </div>
 
@@ -105,6 +105,15 @@ lerArquivo($('foto'),(img,src)=>{S.foto=img;S.banco.push(src);salvaBanco();rende
 lerArquivo($('banner'),img=>{S.banner=img;
   $('dropBan').classList.add('has');$('dropBan').textContent='Banner escolhido ✓';desenha();});
 
+$('colar').onclick=async()=>{
+  const b=$('colar');const antes=b.textContent;
+  try{
+    const t=await navigator.clipboard.readText();
+    if(t&&t.trim()){$('pacote').value=t.trim();b.textContent='Colado \u2713';$('carregar').click();}
+    else b.textContent='Vazio';
+  }catch(e){b.textContent='Cole \u00e0 m\u00e3o';}
+  setTimeout(()=>b.textContent=antes,1600);
+};
 $('carregar').onclick=()=>{
   const el=$('caps');el.innerHTML='';
   const linhas=$('pacote').value.split('\n').map(s=>s.trim()).filter(Boolean);
