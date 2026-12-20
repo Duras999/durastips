@@ -54,7 +54,7 @@ input[type=range]{flex:1;accent-color:#fe2c55}
 </div>
 
 <div class="step">
-  <div class="st"><span class="n">3</span>Ajustes de todos</div>
+  <div class="st"><span class="n">3</span><span id="tituloAj">Ajustes</span></div>
   <div class="sl"><span>Tamanho</span><input type="range" id="banW" min="40" max="100" value="72"><span id="banWv">72%</span></div>
   <div class="sl"><span>Posição</span><input type="range" id="banY" min="3" max="80" value="18"><span id="banYv">18%</span></div>
   <div class="sl"><span>Texto</span><input type="range" id="txtY" min="2" max="45" value="8"><span id="txtYv">8%</span></div>
@@ -66,7 +66,7 @@ input[type=range]{flex:1;accent-color:#fe2c55}
 
 <div class="wrap">
   <button id="baixarTodas" style="margin-top:12px">Baixar todas</button>
-  <div class="hint">Role pro lado pra ver um por um. Cada post tem botão pra trocar a foto e a legenda.</div>
+  <div class="hint">Role pro lado: os ajustes acima valem só pro post que estiver no meio da tela.</div>
 </div>
 
 <script>
@@ -100,9 +100,9 @@ function desenha(it){
   if(it.foto) cover(cx,it.foto);
   let base=Math.round(H*0.18);
   if(it.banner){
-    const bw=Math.round(W*(+$('banW').value)/100);
+    const bw=Math.round(W*it.banW/100);
     const bh=Math.round(bw*it.banner.height/it.banner.width);
-    const bx=Math.round((W-bw)/2), by=Math.round(H*(+$('banY').value)/100);
+    const bx=Math.round((W-bw)/2), by=Math.round(H*it.banY/100);
     cx.save();cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=28;cx.shadowOffsetY=8;
     cx.drawImage(it.banner,bx,by,bw,bh);cx.restore();
     base=by+bh;
@@ -111,7 +111,7 @@ function desenha(it){
     const fs=62;
     cx.font='700 '+fs+'px -apple-system,"Segoe UI",Roboto,sans-serif';
     cx.textAlign='center';
-    let y=base+Math.round(H*(+$('txtY').value)/100);
+    let y=base+Math.round(H*it.txtY/100);
     quebra(cx,it.legenda,W-130).forEach(l=>{
       cx.lineWidth=11;cx.strokeStyle='rgba(0,0,0,.42)';cx.lineJoin='round';
       cx.strokeText(l,W/2,y);
@@ -120,7 +120,6 @@ function desenha(it){
     });
   }
 }
-function desenhaTodos(){itens.forEach(desenha);}
 
 function monta(){
   const el=$('carrossel'); el.innerHTML='';
@@ -143,6 +142,7 @@ function monta(){
     d.appendChild(sel);
     el.appendChild(d);
   });
+  ativo=0;sincroniza();
 }
 
 $('banners').addEventListener('change',async e=>{
@@ -155,7 +155,7 @@ $('banners').addEventListener('change',async e=>{
     const img=await new Promise(res=>{const r=new FileReader();r.onload=ev=>{const m=new Image();m.onload=()=>res(m);m.src=ev.target.result};r.readAsDataURL(fs[i])});
     const fotoIdx=(base+i)%FOTOS.length;
     const cv=document.createElement('canvas');cv.width=W;cv.height=H;
-    const it={banner:img,fotoIdx,foto:await carregaFoto(FOTOS[fotoIdx]),legenda:legendas[i]||'',canvas:cv};
+    const it={banner:img,fotoIdx,foto:await carregaFoto(FOTOS[fotoIdx]),legenda:legendas[i]||'',canvas:cv,banW:72,banY:18,txtY:8};
     itens.push(it);desenha(it);
   }
   monta();
@@ -177,8 +177,32 @@ $('carregar').onclick=()=>{
 };
 try{const p=localStorage.getItem('dz7_pacote');if(p)$('pacote').value=p;}catch(e){}
 
+let ativo=0;
+function sincroniza(){
+  const it=itens[ativo];
+  $('tituloAj').textContent = itens.length ? 'Ajustes do post '+(ativo+1) : 'Ajustes';
+  if(!it)return;
+  ['banW','banY','txtY'].forEach(id=>{$(id).value=it[id];$(id+'v').textContent=it[id]+'%';});
+}
 ['banW','banY','txtY'].forEach(id=>{
-  $(id).addEventListener('input',e=>{$(id+'v').textContent=e.target.value+'%';desenhaTodos();});
+  $(id).addEventListener('input',e=>{
+    $(id+'v').textContent=e.target.value+'%';
+    const it=itens[ativo]; if(!it)return;
+    it[id]=+e.target.value; desenha(it);
+  });
+});
+let tScroll;
+$('carrossel').addEventListener('scroll',()=>{
+  clearTimeout(tScroll);
+  tScroll=setTimeout(()=>{
+    const el=$('carrossel'), meio=el.scrollLeft+el.clientWidth/2;
+    let melhor=0,dist=1e9;
+    [...el.querySelectorAll('.card')].forEach((c,i)=>{
+      const cm=c.offsetLeft+c.offsetWidth/2, d=Math.abs(cm-meio);
+      if(d<dist){dist=d;melhor=i;}
+    });
+    if(melhor!==ativo){ativo=melhor;sincroniza();}
+  },90);
 });
 
 function baixa(it,i){
