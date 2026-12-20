@@ -65,8 +65,8 @@ input[type=range]{flex:1;accent-color:#fe2c55}
 <div class="carrossel" id="carrossel"><div class="vazio">Os posts aparecem aqui, um do lado do outro.</div></div>
 
 <div class="wrap">
-  <button id="baixarTodas" style="margin-top:12px">Baixar todas</button>
-  <div class="hint">Role pro lado: os ajustes valem só pro post do meio. ◀ ▶ troca o post de lugar sem mexer na legenda.</div>
+  <button id="baixarTodas" style="margin-top:12px">Salvar todas na galeria</button>
+  <div class="hint">No iPhone abre a folha de compartilhar: escolha \"Salvar X imagens\" e vai tudo pra galeria de uma vez.</div>
 </div>
 
 <script>
@@ -95,6 +95,7 @@ function cover(cx,img){
   cx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
 }
 function desenha(it){
+  it.blob=null; prepara();
   const cx=it.canvas.getContext('2d');
   cx.fillStyle='#000';cx.fillRect(0,0,W,H);
   if(it.foto) cover(cx,it.foto);
@@ -142,8 +143,8 @@ function monta(){
     esq.onclick=()=>move(idx,-1);
     const dir=document.createElement('button');dir.className='alt';dir.textContent='▶';
     dir.onclick=()=>move(idx,1);
-    const bb=document.createElement('button');bb.className='alt';bb.textContent='Baixar';
-    bb.onclick=()=>baixa(it,idx);
+    const bb=document.createElement('button');bb.className='alt';bb.textContent='Salvar';
+    bb.onclick=()=>baixaUma(it,idx);
     bar.appendChild(esq);bar.appendChild(dir);bar.appendChild(bf);bar.appendChild(bb);
     d.appendChild(bar);
     const sel=document.createElement('select');
@@ -223,21 +224,52 @@ $('carrossel').addEventListener('scroll',()=>{
   },90);
 });
 
-function baixa(it,i){
-  return new Promise(res=>{
-    it.canvas.toBlob(b=>{
-      const u=URL.createObjectURL(b);
-      const a=document.createElement('a');a.href=u;a.download='post-dz7-'+String(i+1).padStart(2,'0')+'.png';
-      document.body.appendChild(a);a.click();a.remove();
-      setTimeout(()=>{URL.revokeObjectURL(u);res();},300);
-    },'image/png');
-  });
+let prepTimer;
+function blobDe(it){
+  return new Promise(res=>it.canvas.toBlob(b=>res(b),'image/jpeg',0.92));
+}
+function prepara(){
+  clearTimeout(prepTimer);
+  prepTimer=setTimeout(async()=>{
+    for(const it of itens){ it.blob=await blobDe(it); }
+    const b=$('baixarTodas');
+    if(itens.length&&!b.disabled) b.textContent='Salvar todas na galeria ('+itens.length+')';
+  },700);
+}
+function arquivoDe(it,i){
+  return new File([it.blob],'post-dz7-'+String(i+1).padStart(2,'0')+'.jpg',{type:'image/jpeg'});
+}
+async function baixaUma(it,i){
+  if(!it.blob) it.blob=await blobDe(it);
+  const f=arquivoDe(it,i);
+  if(navigator.canShare&&navigator.canShare({files:[f]})){
+    try{ await navigator.share({files:[f]}); return; }catch(e){ if(e.name==='AbortError')return; }
+  }
+  const u=URL.createObjectURL(it.blob);
+  const a=document.createElement('a');a.href=u;a.download=f.name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),400);
 }
 $('baixarTodas').onclick=async()=>{
-  const b=$('baixarTodas');const antes=b.textContent;
-  if(!itens.length){b.textContent='Nada pra baixar';setTimeout(()=>b.textContent=antes,1500);return;}
+  const b=$('baixarTodas'),antes=b.textContent;
+  if(!itens.length){b.textContent='Nada pra salvar';setTimeout(()=>b.textContent=antes,1500);return;}
+  const faltam=itens.some(it=>!it.blob);
+  if(faltam){b.textContent='Preparando…';for(const it of itens){if(!it.blob)it.blob=await blobDe(it);}}
+  const files=itens.map(arquivoDe);
+  if(navigator.canShare&&navigator.canShare({files})){
+    try{ await navigator.share({files}); b.textContent='Enviado ✓'; }
+    catch(e){ b.textContent = e.name==='AbortError' ? antes : 'Não deu'; }
+    setTimeout(()=>b.textContent=antes,2000);
+    return;
+  }
   b.disabled=true;
-  for(let i=0;i<itens.length;i++){b.textContent='Baixando '+(i+1)+'/'+itens.length;await baixa(itens[i],i);await new Promise(r=>setTimeout(r,500));}
+  for(let i=0;i<itens.length;i++){
+    b.textContent='Baixando '+(i+1)+'/'+itens.length;
+    const u=URL.createObjectURL(itens[i].blob);
+    const a=document.createElement('a');a.href=u;a.download='post-dz7-'+String(i+1).padStart(2,'0')+'.jpg';
+    document.body.appendChild(a);a.click();a.remove();
+    await new Promise(r=>setTimeout(r,900));URL.revokeObjectURL(u);
+  }
   b.textContent='Prontas ✓';b.disabled=false;setTimeout(()=>b.textContent=antes,2000);
 };
 </script>
