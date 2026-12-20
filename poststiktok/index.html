@@ -50,7 +50,8 @@ input[type=range]{flex:1;accent-color:#fe2c55}
   <div class="st"><span class="n">2</span>O banner do jogo</div>
   <label class="drop" id="dropBan" for="banner">Toque pra escolher o print do card do jogo</label>
   <input type="file" id="banner" accept="image/*">
-  <div class="sl"><span>Altura</span><input type="range" id="banH" min="10" max="30" value="17"><span id="banHv">17%</span></div>
+  <div class="sl"><span>Tamanho</span><input type="range" id="banW" min="40" max="100" value="72"><span id="banWv">72%</span></div>
+  <div class="sl"><span>Posição</span><input type="range" id="banY" min="3" max="80" value="18"><span id="banYv">18%</span></div>
 </div>
 
 <div class="step">
@@ -63,7 +64,7 @@ input[type=range]{flex:1;accent-color:#fe2c55}
 <div class="step">
   <div class="st"><span class="n">4</span>Post pronto</div>
   <canvas id="cv" width="1080" height="1920"></canvas>
-  <div class="sl"><span>Texto</span><input type="range" id="txtY" min="3" max="60" value="21"><span id="txtYv">21%</span></div>
+  <div class="sl"><span>Texto</span><input type="range" id="txtY" min="2" max="45" value="8"><span id="txtYv">8%</span></div>
   <button id="baixar" style="margin-top:9px">Baixar imagem</button>
   <button id="copiar" class="alt" style="margin-top:7px">Copiar legenda</button>
   <div class="hint">Baixa, abre o TikTok e posta. O TikTok não deixa app de fora postar sozinho sem conta de desenvolvedor aprovada.</div>
@@ -127,13 +128,14 @@ $('carregar').onclick=()=>{
   try{localStorage.setItem('dz7_pacote',$('pacote').value)}catch(e){}
 };
 try{const p=localStorage.getItem('dz7_pacote');if(p)$('pacote').value=p;}catch(e){}
-$('banH').addEventListener('input',e=>{$('banHv').textContent=e.target.value+'%';desenha();});
+$('banW').addEventListener('input',e=>{$('banWv').textContent=e.target.value+'%';desenha();});
+$('banY').addEventListener('input',e=>{$('banYv').textContent=e.target.value+'%';desenha();});
 $('txtY').addEventListener('input',e=>{$('txtYv').textContent=e.target.value+'%';desenha();});
 
 function cover(img,W,H,yTop){
   const r=Math.max(W/img.width,H/img.height);
   const w=img.width*r,h=img.height*r;
-  cx.drawImage(img,(W-w)/2,yTop+(H-h)/2,w,h);
+  cx.drawImage(img,(W-w)/2,(yTop||0)+(H-h)/2,w,h);
 }
 function quebra(txt,max){
   const out=[];
@@ -150,15 +152,25 @@ function quebra(txt,max){
 function desenha(){
   const W=1080,H=1920;
   cx.fillStyle='#000';cx.fillRect(0,0,W,H);
-  const bh=S.banner?Math.round(H*(+$('banH').value)/100):0;
-  if(S.foto){cx.save();cx.beginPath();cx.rect(0,bh,W,H-bh);cx.clip();cover(S.foto,W,H-bh,bh);cx.restore();}
-  if(S.banner){cx.save();cx.beginPath();cx.rect(0,0,W,bh);cx.clip();cover(S.banner,W,bh,0);cx.restore();}
+  if(S.foto){cover(S.foto,W,H,0);}
+  let bBase=0;
+  if(S.banner){
+    const bw=Math.round(W*(+$('banW').value)/100);
+    const bh=Math.round(bw*S.banner.height/S.banner.width);
+    const bx=Math.round((W-bw)/2);
+    const by=Math.round(H*(+$('banY').value)/100);
+    cx.save();
+    cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=28;cx.shadowOffsetY=8;
+    cx.drawImage(S.banner,bx,by,bw,bh);
+    cx.restore();
+    bBase=by+bh;
+  }
   if(S.legenda){
     const fs=62;
     cx.font='700 '+fs+'px -apple-system,"Segoe UI",Roboto,sans-serif';
     cx.textAlign='center';
     const linhas=quebra(S.legenda,W-130);
-    let y=bh+Math.round(H*(+$('txtY').value)/100);
+    let y=(bBase||Math.round(H*0.18))+Math.round(H*(+$('txtY').value)/100);
     linhas.forEach(l=>{
       cx.lineWidth=11;cx.strokeStyle='rgba(0,0,0,.42)';cx.lineJoin='round';
       cx.strokeText(l,W/2,y);
@@ -167,8 +179,6 @@ function desenha(){
     });
   }
 }
-let DL=null;
-try{if(window.claude&&claude.use)claude.use("downloads").then(d=>DL=d).catch(()=>{});}catch(e){}
 $('baixar').onclick=async()=>{
   const nome='post-dz7-'+Date.now()+'.png';
   const b=$('baixar');const antes=b.textContent;
