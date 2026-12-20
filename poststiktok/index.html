@@ -6,7 +6,8 @@
 <title>DZ7 Post Automático</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#0d0d12;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:14px 12px 60px}
+body{margin:0;background:#0d0d12;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:14px 0 70px}
+.wrap{padding:0 12px}
 h1{font-size:20px;margin:0 0 2px;letter-spacing:-.5px}
 .sub{font-size:12px;color:#8b8b9a;margin:0 0 16px}
 .step{background:#16161e;border:1px solid #26263a;border-radius:14px;padding:14px;margin-bottom:12px}
@@ -15,163 +16,103 @@ h1{font-size:20px;margin:0 0 2px;letter-spacing:-.5px}
 label.drop{display:block;border:1.5px dashed #3a3a55;border-radius:11px;padding:16px;text-align:center;font-size:13px;color:#9a9ab0;cursor:pointer}
 label.drop.has{border-color:#25f4ee;color:#25f4ee}
 input[type=file]{display:none}
-input[type=text]{width:100%;background:#0d0d12;border:1px solid #2e2e46;border-radius:9px;padding:11px;color:#fff;font-size:15px;margin-bottom:8px}
-input[type=text]::placeholder,textarea::placeholder{color:#55556b}
-textarea{width:100%;height:120px;background:#0d0d12;border:1px solid #2e2e46;border-radius:9px;padding:11px;color:#fff;font-size:14px;line-height:1.4;margin-bottom:9px;resize:vertical;font-family:inherit}
+textarea{width:100%;height:110px;background:#0d0d12;border:1px solid #2e2e46;border-radius:9px;padding:11px;color:#fff;font-size:14px;line-height:1.4;margin-bottom:9px;resize:vertical;font-family:inherit}
+textarea::placeholder{color:#55556b}
 .row{display:flex;gap:8px}
 button{background:#fe2c55;border:0;border-radius:9px;color:#fff;font-size:14px;font-weight:700;padding:12px;width:100%;cursor:pointer}
 button.alt{background:#24243a}
 button:disabled{opacity:.4}
-.caps{margin-top:10px;display:flex;flex-direction:column;gap:7px}
-.cap{background:#0d0d12;border:1px solid #2e2e46;border-radius:9px;padding:11px;font-size:14px;line-height:1.35;cursor:pointer}
-.cap.sel{border-color:#25f4ee;background:#0f2224}
-.thumbs{display:flex;gap:7px;overflow-x:auto;margin-top:9px;padding-bottom:3px}
-.thumbs img{height:62px;width:46px;object-fit:cover;border-radius:7px;border:2px solid transparent;flex:none}
-.thumbs img.sel{border-color:#25f4ee}
-canvas{width:100%;border-radius:12px;display:block;margin-top:4px;background:#000}
 .hint{font-size:11px;color:#6b6b80;margin-top:7px;line-height:1.4}
 .sl{display:flex;align-items:center;gap:9px;font-size:12px;color:#9a9ab0;margin-top:8px}
 input[type=range]{flex:1;accent-color:#fe2c55}
+.carrossel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 12px 6px;-webkit-overflow-scrolling:touch}
+.card{flex:0 0 78%;scroll-snap-align:center}
+.card canvas{width:100%;border-radius:12px;display:block;background:#000}
+.card .bar{display:flex;gap:6px;margin-top:7px}
+.card .bar button{padding:9px;font-size:12px}
+.card select{width:100%;margin-top:6px;background:#0d0d12;border:1px solid #2e2e46;border-radius:8px;color:#fff;padding:9px;font-size:12px}
+.vazio{color:#55556b;font-size:13px;padding:20px 12px}
+.cnt{font-size:11px;color:#6b6b80;margin:0 12px 8px}
 </style>
 </head>
 <body>
+<div class="wrap">
 <h1>DZ7 Post Automático</h1>
-<p class="sub">Foto → banner do jogo → legenda. Pronto pra postar.</p>
+<p class="sub">Joga os banners, cola as legendas, baixa tudo.</p>
 
 <div class="step">
-  <div class="st"><span class="n">1</span>A foto</div>
-  <label class="drop" id="dropFoto" for="foto">Toque pra escolher a foto de fundo</label>
-  <input type="file" id="foto" accept="image/*">
-  <div class="thumbs" id="banco"></div>
-  <div class="hint">Suas 32 fotos já estão aqui. Pode subir mais, que ficam salvas no aparelho.</div>
+  <div class="st"><span class="n">1</span>Banners dos jogos</div>
+  <label class="drop" id="dropBan" for="banners">Toque e escolha vários prints de uma vez</label>
+  <input type="file" id="banners" accept="image/*" multiple>
+  <div class="hint">A foto de fundo entra sozinha, uma diferente pra cada post.</div>
 </div>
 
 <div class="step">
-  <div class="st"><span class="n">2</span>O banner do jogo</div>
-  <label class="drop" id="dropBan" for="banner">Toque pra escolher o print do card do jogo</label>
-  <input type="file" id="banner" accept="image/*">
-  </div>
-
-<div class="step">
-  <div class="st"><span class="n">3</span>A legenda</div>
-  <textarea id="pacote" placeholder="Cole aqui as legendas que eu te mandar — uma por linha"></textarea>
-  <div class="row"><button id="colar" class="alt">Colar</button><button id="carregar">Carregar legendas</button></div>
-  <div class="caps" id="caps"></div>
+  <div class="st"><span class="n">2</span>Legendas</div>
+  <textarea id="pacote" placeholder="Cole as legendas — uma por linha, na mesma ordem dos banners"></textarea>
+  <div class="row"><button id="colar" class="alt">Colar</button><button id="carregar">Aplicar</button></div>
 </div>
 
 <div class="step">
-  <div class="st"><span class="n">4</span>Post pronto</div>
-  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="st"><span class="n">3</span>Ajustes de todos</div>
   <div class="sl"><span>Tamanho</span><input type="range" id="banW" min="40" max="100" value="72"><span id="banWv">72%</span></div>
   <div class="sl"><span>Posição</span><input type="range" id="banY" min="3" max="80" value="18"><span id="banYv">18%</span></div>
   <div class="sl"><span>Texto</span><input type="range" id="txtY" min="2" max="45" value="8"><span id="txtYv">8%</span></div>
-  <button id="baixar" style="margin-top:9px">Baixar imagem</button>
-  <button id="copiar" class="alt" style="margin-top:7px">Copiar legenda</button>
-  <div class="hint">Baixa, abre o TikTok e posta. O TikTok não deixa app de fora postar sozinho sem conta de desenvolvedor aprovada.</div>
+</div>
+</div>
+
+<p class="cnt" id="cnt">Nenhum post ainda.</p>
+<div class="carrossel" id="carrossel"><div class="vazio">Os posts aparecem aqui, um do lado do outro.</div></div>
+
+<div class="wrap">
+  <button id="baixarTodas" style="margin-top:12px">Baixar todas</button>
+  <div class="hint">Role pro lado pra ver um por um. Cada post tem botão pra trocar a foto e a legenda.</div>
 </div>
 
 <script>
-const S={foto:null,banner:null,legenda:"",banco:[]};
 const $=id=>document.getElementById(id);
-const cv=$('cv'),cx=cv.getContext('2d');
+const W=1080,H=1920;
+const FOTOS=Array.from({length:32},(_,i)=>'fotos/'+String(i+1).padStart(2,'0')+'.jpg');
+const fotoCache={}, itens=[];
+let legendas=[];
 
-const PADRAO=Array.from({length:32},(_,i)=>'fotos/'+String(i+1).padStart(2,'0')+'.jpg');
-S.banco=PADRAO.slice();
-try{const b=localStorage.getItem('dz7_banco');if(b)S.banco=S.banco.concat(JSON.parse(b));}catch(e){}
-
-function salvaBanco(){try{const extra=S.banco.filter(s=>s.startsWith('data:')).slice(-10);localStorage.setItem('dz7_banco',JSON.stringify(extra))}catch(e){}}
-
-function renderBanco(){
-  const el=$('banco');el.innerHTML='';
-  S.banco.forEach(src=>{
-    const i=new Image();i.src=src;
-    i.onclick=()=>{carrega(src,img=>{S.foto=img;desenha();
-      [...el.children].forEach(c=>c.classList.remove('sel'));i.classList.add('sel');
-      $('dropFoto').classList.add('has');$('dropFoto').textContent='Foto escolhida ✓';});};
-    el.appendChild(i);
-  });
+function carregaFoto(src){
+  if(fotoCache[src]) return Promise.resolve(fotoCache[src]);
+  return new Promise(res=>{const i=new Image();i.onload=()=>{fotoCache[src]=i;res(i)};i.onerror=()=>res(null);i.src=src;});
 }
-function carrega(src,cb){const i=new Image();i.onload=()=>cb(i);i.src=src;}
-
-function lerArquivo(input,cb){
-  input.addEventListener('change',e=>{
-    const f=e.target.files[0];if(!f)return;
-    const r=new FileReader();
-    r.onload=ev=>{carrega(ev.target.result,img=>cb(img,ev.target.result));};
-    r.readAsDataURL(f);
-  });
-}
-lerArquivo($('foto'),(img,src)=>{S.foto=img;S.banco.push(src);salvaBanco();renderBanco();
-  $('dropFoto').classList.add('has');$('dropFoto').textContent='Foto escolhida ✓';desenha();});
-lerArquivo($('banner'),img=>{S.banner=img;
-  $('dropBan').classList.add('has');$('dropBan').textContent='Banner escolhido ✓';desenha();});
-
-$('colar').onclick=async()=>{
-  const b=$('colar');const antes=b.textContent;
-  try{
-    const t=await navigator.clipboard.readText();
-    if(t&&t.trim()){$('pacote').value=t.trim();b.textContent='Colado \u2713';$('carregar').click();}
-    else b.textContent='Vazio';
-  }catch(e){b.textContent='Cole \u00e0 m\u00e3o';}
-  setTimeout(()=>b.textContent=antes,1600);
-};
-$('carregar').onclick=()=>{
-  const el=$('caps');el.innerHTML='';
-  const linhas=$('pacote').value.split('\n').map(s=>s.trim()).filter(Boolean);
-  if(!linhas.length){el.innerHTML='<div class="hint">Cole as legendas acima, uma por linha.</div>';return;}
-  linhas.forEach(txt=>{
-    const d=document.createElement('div');d.className='cap';d.textContent=txt;
-    d.onclick=()=>{[...el.children].forEach(c=>c.classList.remove('sel'));d.classList.add('sel');
-      S.legenda=txt;desenha();};
-    el.appendChild(d);
-  });
-  try{localStorage.setItem('dz7_pacote',$('pacote').value)}catch(e){}
-};
-try{const p=localStorage.getItem('dz7_pacote');if(p)$('pacote').value=p;}catch(e){}
-$('banW').addEventListener('input',e=>{$('banWv').textContent=e.target.value+'%';desenha();});
-$('banY').addEventListener('input',e=>{$('banYv').textContent=e.target.value+'%';desenha();});
-$('txtY').addEventListener('input',e=>{$('txtYv').textContent=e.target.value+'%';desenha();});
-
-function cover(img,W,H,yTop){
-  const r=Math.max(W/img.width,H/img.height);
-  const w=img.width*r,h=img.height*r;
-  cx.drawImage(img,(W-w)/2,(yTop||0)+(H-h)/2,w,h);
-}
-function quebra(txt,max){
+function quebra(cx,txt,max){
   const out=[];
   txt.split('\n').forEach(par=>{
     let l='';
-    par.split(' ').forEach(p=>{
-      const t=l?l+' '+p:p;
-      if(cx.measureText(t).width>max&&l){out.push(l);l=p}else l=t;
-    });
+    par.split(' ').forEach(p=>{const t=l?l+' '+p:p; if(cx.measureText(t).width>max&&l){out.push(l);l=p}else l=t;});
     out.push(l);
   });
   return out;
 }
-function desenha(){
-  const W=1080,H=1920;
+function cover(cx,img){
+  const r=Math.max(W/img.width,H/img.height);
+  const w=img.width*r,h=img.height*r;
+  cx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+}
+function desenha(it){
+  const cx=it.canvas.getContext('2d');
   cx.fillStyle='#000';cx.fillRect(0,0,W,H);
-  if(S.foto){cover(S.foto,W,H,0);}
-  let bBase=0;
-  if(S.banner){
+  if(it.foto) cover(cx,it.foto);
+  let base=Math.round(H*0.18);
+  if(it.banner){
     const bw=Math.round(W*(+$('banW').value)/100);
-    const bh=Math.round(bw*S.banner.height/S.banner.width);
-    const bx=Math.round((W-bw)/2);
-    const by=Math.round(H*(+$('banY').value)/100);
-    cx.save();
-    cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=28;cx.shadowOffsetY=8;
-    cx.drawImage(S.banner,bx,by,bw,bh);
-    cx.restore();
-    bBase=by+bh;
+    const bh=Math.round(bw*it.banner.height/it.banner.width);
+    const bx=Math.round((W-bw)/2), by=Math.round(H*(+$('banY').value)/100);
+    cx.save();cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=28;cx.shadowOffsetY=8;
+    cx.drawImage(it.banner,bx,by,bw,bh);cx.restore();
+    base=by+bh;
   }
-  if(S.legenda){
+  if(it.legenda){
     const fs=62;
     cx.font='700 '+fs+'px -apple-system,"Segoe UI",Roboto,sans-serif';
     cx.textAlign='center';
-    const linhas=quebra(S.legenda,W-130);
-    let y=(bBase||Math.round(H*0.18))+Math.round(H*(+$('txtY').value)/100);
-    linhas.forEach(l=>{
+    let y=base+Math.round(H*(+$('txtY').value)/100);
+    quebra(cx,it.legenda,W-130).forEach(l=>{
       cx.lineWidth=11;cx.strokeStyle='rgba(0,0,0,.42)';cx.lineJoin='round';
       cx.strokeText(l,W/2,y);
       cx.fillStyle='#fff';cx.fillText(l,W/2,y);
@@ -179,26 +120,84 @@ function desenha(){
     });
   }
 }
-$('baixar').onclick=async()=>{
-  const nome='post-dz7-'+Date.now()+'.png';
-  const b=$('baixar');const antes=b.textContent;
-  cv.toBlob(async blob=>{
-    if(DL){
-      try{await DL.save({filename:nome,data:blob});b.textContent='Salvo \u2713';}
-      catch(e){b.textContent='N\u00e3o salvou';}
-    }else{
-      const a=document.createElement('a');a.download=nome;
-      a.href=cv.toDataURL('image/png');a.click();b.textContent='Salvo \u2713';
-    }
-    setTimeout(()=>b.textContent=antes,1600);
-  },'image/png');
+function desenhaTodos(){itens.forEach(desenha);}
+
+function monta(){
+  const el=$('carrossel'); el.innerHTML='';
+  if(!itens.length){el.innerHTML='<div class="vazio">Os posts aparecem aqui, um do lado do outro.</div>';$('cnt').textContent='Nenhum post ainda.';return;}
+  $('cnt').textContent=itens.length+(itens.length===1?' post pronto':' posts prontos');
+  itens.forEach((it,idx)=>{
+    const d=document.createElement('div');d.className='card';
+    d.appendChild(it.canvas);
+    const bar=document.createElement('div');bar.className='bar';
+    const bf=document.createElement('button');bf.className='alt';bf.textContent='Outra foto';
+    bf.onclick=async()=>{it.fotoIdx=(it.fotoIdx+1)%FOTOS.length;it.foto=await carregaFoto(FOTOS[it.fotoIdx]);desenha(it);};
+    const bb=document.createElement('button');bb.className='alt';bb.textContent='Baixar';
+    bb.onclick=()=>baixa(it,idx);
+    bar.appendChild(bf);bar.appendChild(bb);
+    d.appendChild(bar);
+    const sel=document.createElement('select');
+    sel.innerHTML='<option value="">— sem legenda —</option>'+legendas.map((l,i)=>'<option value="'+i+'">'+l.replace(/[<>&]/g,'')+'</option>').join('');
+    sel.value = legendas.indexOf(it.legenda)>=0 ? legendas.indexOf(it.legenda) : '';
+    sel.onchange=()=>{it.legenda = sel.value===''?'':legendas[+sel.value];desenha(it);};
+    d.appendChild(sel);
+    el.appendChild(d);
+  });
+}
+
+$('banners').addEventListener('change',async e=>{
+  const fs=[...e.target.files]; if(!fs.length)return;
+  $('dropBan').classList.add('has');
+  $('dropBan').textContent=fs.length+' banner'+(fs.length>1?'s':'')+' escolhido'+(fs.length>1?'s':'');
+  itens.length=0;
+  const base=Math.floor(Math.random()*FOTOS.length);
+  for(let i=0;i<fs.length;i++){
+    const img=await new Promise(res=>{const r=new FileReader();r.onload=ev=>{const m=new Image();m.onload=()=>res(m);m.src=ev.target.result};r.readAsDataURL(fs[i])});
+    const fotoIdx=(base+i)%FOTOS.length;
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    const it={banner:img,fotoIdx,foto:await carregaFoto(FOTOS[fotoIdx]),legenda:legendas[i]||'',canvas:cv};
+    itens.push(it);desenha(it);
+  }
+  monta();
+});
+
+$('colar').onclick=async()=>{
+  const b=$('colar'),antes=b.textContent;
+  try{const t=await navigator.clipboard.readText();
+    if(t&&t.trim()){$('pacote').value=t.trim();b.textContent='Colado ✓';$('carregar').click();}
+    else b.textContent='Vazio';
+  }catch(e){b.textContent='Cole à mão';}
+  setTimeout(()=>b.textContent=antes,1600);
 };
-$('copiar').onclick=()=>{
-  navigator.clipboard.writeText(S.legenda||'').then(()=>{
-    $('copiar').textContent='Copiado ✓';setTimeout(()=>$('copiar').textContent='Copiar legenda',1400);
-  }).catch(()=>{});
+$('carregar').onclick=()=>{
+  legendas=$('pacote').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  itens.forEach((it,i)=>{it.legenda=legendas[i]||'';desenha(it);});
+  try{localStorage.setItem('dz7_pacote',$('pacote').value)}catch(e){}
+  monta();
 };
-renderBanco();desenha();
+try{const p=localStorage.getItem('dz7_pacote');if(p)$('pacote').value=p;}catch(e){}
+
+['banW','banY','txtY'].forEach(id=>{
+  $(id).addEventListener('input',e=>{$(id+'v').textContent=e.target.value+'%';desenhaTodos();});
+});
+
+function baixa(it,i){
+  return new Promise(res=>{
+    it.canvas.toBlob(b=>{
+      const u=URL.createObjectURL(b);
+      const a=document.createElement('a');a.href=u;a.download='post-dz7-'+String(i+1).padStart(2,'0')+'.png';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>{URL.revokeObjectURL(u);res();},300);
+    },'image/png');
+  });
+}
+$('baixarTodas').onclick=async()=>{
+  const b=$('baixarTodas');const antes=b.textContent;
+  if(!itens.length){b.textContent='Nada pra baixar';setTimeout(()=>b.textContent=antes,1500);return;}
+  b.disabled=true;
+  for(let i=0;i<itens.length;i++){b.textContent='Baixando '+(i+1)+'/'+itens.length;await baixa(itens[i],i);await new Promise(r=>setTimeout(r,500));}
+  b.textContent='Prontas ✓';b.disabled=false;setTimeout(()=>b.textContent=antes,2000);
+};
 </script>
 </body>
 </html>
