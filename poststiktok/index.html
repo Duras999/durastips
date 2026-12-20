@@ -56,8 +56,8 @@ input[type=range]{flex:1;accent-color:#fe2c55}
 <div class="step">
   <div class="st"><span class="n">3</span><span id="tituloAj">Ajustes</span></div>
   <div class="sl"><span>Tamanho</span><input type="range" id="banW" min="40" max="100" value="72"><span id="banWv">72%</span></div>
-  <div class="sl"><span>Posição</span><input type="range" id="banY" min="3" max="80" value="18"><span id="banYv">18%</span></div>
-  <div class="sl"><span>Texto</span><input type="range" id="txtY" min="2" max="45" value="8"><span id="txtYv">8%</span></div>
+  <div class="sl"><span>Posição</span><input type="range" id="banY" min="3" max="80" value="10"><span id="banYv">10%</span></div>
+  <div class="sl"><span>Texto</span><input type="range" id="txtY" min="2" max="45" value="5"><span id="txtYv">5%</span></div>
 </div>
 </div>
 
@@ -166,7 +166,7 @@ $('banners').addEventListener('change',async e=>{
     const img=await new Promise(res=>{const r=new FileReader();r.onload=ev=>{const m=new Image();m.onload=()=>res(m);m.src=ev.target.result};r.readAsDataURL(fs[i])});
     const fotoIdx=(base+i)%FOTOS.length;
     const cv=document.createElement('canvas');cv.width=W;cv.height=H;
-    const it={banner:img,fotoIdx,foto:await carregaFoto(FOTOS[fotoIdx]),legenda:legendas[i]||'',canvas:cv,banW:72,banY:18,txtY:8};
+    const it={banner:img,fotoIdx,foto:await carregaFoto(FOTOS[fotoIdx]),legenda:legendas[i]||'',canvas:cv,banW:72,banY:10,txtY:5};
     itens.push(it);desenha(it);
   }
   monta();
