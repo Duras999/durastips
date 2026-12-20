@@ -50,7 +50,7 @@ input[type=range]{flex:1;accent-color:#fe2c55}
 <div class="step">
   <div class="st"><span class="n">2</span>Legendas</div>
   <textarea id="pacote" placeholder="Cole as legendas — uma por linha, na mesma ordem dos banners"></textarea>
-  <div class="row"><button id="colar" class="alt">Colar</button><button id="carregar">Aplicar</button></div>
+  <div class="row"><button id="colar" class="alt">Colar</button><button id="apagar" class="alt">Apagar</button><button id="carregar">Aplicar</button></div>
 </div>
 
 <div class="step">
@@ -185,6 +185,13 @@ $('carregar').onclick=()=>{
   itens.forEach((it,i)=>{it.legenda=legendas[i]||'';desenha(it);});
   try{localStorage.setItem('dz7_pacote',$('pacote').value)}catch(e){}
   monta();
+};
+$('apagar').onclick=()=>{
+  $('pacote').value='';legendas=[];
+  itens.forEach(it=>{it.legenda='';desenha(it);});
+  try{localStorage.removeItem('dz7_pacote')}catch(e){}
+  monta();
+  const b=$('apagar'),antes=b.textContent;b.textContent='Apagado ✓';setTimeout(()=>b.textContent=antes,1400);
 };
 try{const p=localStorage.getItem('dz7_pacote');if(p)$('pacote').value=p;}catch(e){}
 
