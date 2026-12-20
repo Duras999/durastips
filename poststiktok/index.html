@@ -66,7 +66,7 @@ input[type=range]{flex:1;accent-color:#fe2c55}
 
 <div class="wrap">
   <button id="baixarTodas" style="margin-top:12px">Baixar todas</button>
-  <div class="hint">Role pro lado: os ajustes acima valem só pro post que estiver no meio da tela.</div>
+  <div class="hint">Role pro lado: os ajustes valem só pro post do meio. ◀ ▶ troca o post de lugar sem mexer na legenda.</div>
 </div>
 
 <script>
@@ -121,6 +121,13 @@ function desenha(it){
   }
 }
 
+function move(i,d){
+  const j=i+d; if(j<0||j>=itens.length)return;
+  [itens[i],itens[j]]=[itens[j],itens[i]];
+  const l=itens[i].legenda; itens[i].legenda=itens[j].legenda; itens[j].legenda=l;
+  desenha(itens[i]);desenha(itens[j]);monta();
+  setTimeout(()=>{const c=$('carrossel').querySelectorAll('.card')[j];if(c)c.scrollIntoView({inline:'center',block:'nearest'});},30);
+}
 function monta(){
   const el=$('carrossel'); el.innerHTML='';
   if(!itens.length){el.innerHTML='<div class="vazio">Os posts aparecem aqui, um do lado do outro.</div>';$('cnt').textContent='Nenhum post ainda.';return;}
@@ -131,9 +138,13 @@ function monta(){
     const bar=document.createElement('div');bar.className='bar';
     const bf=document.createElement('button');bf.className='alt';bf.textContent='Outra foto';
     bf.onclick=async()=>{it.fotoIdx=(it.fotoIdx+1)%FOTOS.length;it.foto=await carregaFoto(FOTOS[it.fotoIdx]);desenha(it);};
+    const esq=document.createElement('button');esq.className='alt';esq.textContent='◀';
+    esq.onclick=()=>move(idx,-1);
+    const dir=document.createElement('button');dir.className='alt';dir.textContent='▶';
+    dir.onclick=()=>move(idx,1);
     const bb=document.createElement('button');bb.className='alt';bb.textContent='Baixar';
     bb.onclick=()=>baixa(it,idx);
-    bar.appendChild(bf);bar.appendChild(bb);
+    bar.appendChild(esq);bar.appendChild(dir);bar.appendChild(bf);bar.appendChild(bb);
     d.appendChild(bar);
     const sel=document.createElement('select');
     sel.innerHTML='<option value="">— sem legenda —</option>'+legendas.map((l,i)=>'<option value="'+i+'">'+l.replace(/[<>&]/g,'')+'</option>').join('');
@@ -146,7 +157,7 @@ function monta(){
 }
 
 $('banners').addEventListener('change',async e=>{
-  const fs=[...e.target.files]; if(!fs.length)return;
+  const fs=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})); if(!fs.length)return;
   $('dropBan').classList.add('has');
   $('dropBan').textContent=fs.length+' banner'+(fs.length>1?'s':'')+' escolhido'+(fs.length>1?'s':'');
   itens.length=0;
