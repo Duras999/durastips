@@ -43,7 +43,7 @@ input[type=range]{flex:1;accent-color:#fe2c55}
   <label class="drop" id="dropFoto" for="foto">Toque pra escolher a foto de fundo</label>
   <input type="file" id="foto" accept="image/*">
   <div class="thumbs" id="banco"></div>
-  <div class="hint">Suas 20 fotos já estão aqui. Pode subir mais, que ficam salvas no aparelho.</div>
+  <div class="hint">Suas 32 fotos já estão aqui. Pode subir mais, que ficam salvas no aparelho.</div>
 </div>
 
 <div class="step">
@@ -74,7 +74,7 @@ const S={foto:null,banner:null,legenda:"",banco:[]};
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d');
 
-const PADRAO=Array.from({length:20},(_,i)=>'fotos/'+String(i+1).padStart(2,'0')+'.jpg');
+const PADRAO=Array.from({length:32},(_,i)=>'fotos/'+String(i+1).padStart(2,'0')+'.jpg');
 S.banco=PADRAO.slice();
 try{const b=localStorage.getItem('dz7_banco');if(b)S.banco=S.banco.concat(JSON.parse(b));}catch(e){}
 
