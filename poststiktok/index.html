@@ -72,7 +72,7 @@ input[type=range]{flex:1;accent-color:#fe2c55}
 <script>
 const $=id=>document.getElementById(id);
 const W=1080,H=1920;
-const FOTOS=Array.from({length:32},(_,i)=>'fotos/'+String(i+1).padStart(2,'0')+'.jpg');
+const FOTOS=[...Array.from({length:25},(_,i)=>'fotos/n'+String(i+1).padStart(2,'0')+'.jpg'),...Array.from({length:32},(_,i)=>'fotos/'+String(i+1).padStart(2,'0')+'.jpg')];
 const fotoCache={}, itens=[];
 let legendas=[];
 
